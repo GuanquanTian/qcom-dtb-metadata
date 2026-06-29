@@ -391,9 +391,9 @@ if (( PRUNE )); then
 NR == FNR { avail_dtbs[$1] = 1; next }
 BEGIN { avail_labels["fdt-qcom-metadata.dtb"] = 1
         in_block=0; skip_block=0; is_conf=0; buf=""; cur_label="" }
-/^\t\tfdt-[^ ]+ \{$/ {
+/^\t+fdt-[^ ]+ \{$/ {
     in_block=1; is_conf=0; skip_block=0; cur_label=$1; buf=$0"\n"; next }
-/^\t\tconf-[0-9]+ \{$/ {
+/^\t+conf-[0-9]+ \{$/ {
     in_block=1; is_conf=1; skip_block=0; buf=$0"\n"; next }
 in_block {
     buf=buf $0"\n"
@@ -412,7 +412,7 @@ in_block {
             tmp=substr(tmp,RSTART+RLENGTH)
         }
     }
-    if (/^\t\t\};$/) {
+    if (/^\t+\};$/) {
         if (!skip_block) printf "%s",buf
         in_block=0; buf=""; skip_block=0; is_conf=0; cur_label=""
     }
@@ -432,7 +432,7 @@ in_block {
     mv "${_pruned_its}" "${FIT_STAGE}/${DEFAULT_ITS_FILE}"
     echo "[INFO] --prune: ITS rewritten successfully."
     echo "[INFO] Remaining ITS image entries:"
-    grep -P $'^\t\tfdt-' "${FIT_STAGE}/${DEFAULT_ITS_FILE}" | \
+    grep -P $'^\t+fdt-' "${FIT_STAGE}/${DEFAULT_ITS_FILE}" | \
         sed 's/^[[:space:]]*/        /' || true
 
     unset _pruned_its
